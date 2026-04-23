@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Assistente virtual</title>
+  <link rel="icon" href="https://www.sptrans.com.br/media/17259/logo-sptrans-2026-2x.png" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header>
+    <img src="https://www.sptrans.com.br/media/17259/logo-sptrans-2026-2x.png" alt="Logo SPTrans" class="logo">
+    <h1>Assistente Virtual</h1>
+  </header>
+
+  <div class="chat-wrapper">
+    <div id="chat"></div>
+
+    <div class="input-area">
+      <input type="text" id="input" placeholder="Digite sua pergunta..." onkeydown="if(event.key==='Enter') enviar()">
+      <button onclick="enviar()">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    async function enviar() {
+      const input = document.getElementById("input");
+      const chat = document.getElementById("chat");
+      const pergunta = input.value.trim();
+
+      if (!pergunta) return;
+
+      chat.innerHTML += `<p class="usuario"><b>Você</b>${pergunta}</p>`;
+      input.value = "";
+      chat.scrollTop = chat.scrollHeight;
+
+      const resposta = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pergunta: pergunta })
+      });
+
+      const dados = await resposta.json();
+      chat.innerHTML += `<p class="bot"><b>Assistente virtual</b>${dados.resposta}</p>`;
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+
+</body>
+</html>
